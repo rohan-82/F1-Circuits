@@ -1,0 +1,65 @@
+{
+ "fbx_files": 11,
+ "meshes": 238,
+ "meshes_expected": 238,
+ "nan_verts": 0,
+ "no_uv": [],
+ "missing_textures": [],
+ "images": 137,
+ "lap_from_ctrl_m": 5406.0,
+ "road_vs_data_max_cm": 1.89,
+ "collider_vs_data_max_cm": 1.89,
+ "holes": 0,
+ "samples": 6314,
+ "things_covering_road": [],
+ "n_covering": 0,
+ "collider_faces_up_pct": 99.99,
+ "wall_vs_data_p95_m": 0.02,
+ "wall_nearer_than_data_max_m": 0.19,
+ "no_wall_rays": 3,
+ "min_wall_clearance_m": 0.8,
+ "objects_on_track": 0,
+ "objects_on_track_eg": [],
+ "runoff_samples": 4872,
+ "runoff_holes": 0,
+ "runoff_height_vs_road_max_m": 0.05,
+ "runoff_obstacles": 0,
+ "runoff_obstacles_eg": [],
+ "pit_vs_data_max_cm": 1.1,
+ "pit_worst": [
+  [
+   371,
+   1.1,
+   327.49
+  ],
+  [
+   19,
+   1.0,
+   -443.31
+  ],
+  [
+   384,
+   1.0,
+   353.45
+  ],
+  [
+   379,
+   1.0,
+   343.47
+  ],
+  [
+   11,
+   1.0,
+   -459.29
+  ],
+  [
+   377,
+   1.0,
+   339.47
+  ]
+ ],
+ "pit_n": 391,
+ "pit_missing": 0,
+ "pit_obstacles": 0,
+ "pit_obstacles_eg": []
+}
