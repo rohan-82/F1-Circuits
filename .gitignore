@@ -1,0 +1,4 @@
+# kept on the laptop only: Blender sources and OBJ copies (Unity uses the FBX files)
+*.blend
+*.blend1
+OBJ/
