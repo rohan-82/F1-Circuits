@@ -1,8 +1,10 @@
 # F1 26 circuits (v3)
 
-Eight circuits for F1 26 (Unity 6.3 LTS, URP): Monaco, COTA, Miami, Las Vegas, Buddh, Interlagos, Montreal and Baku.
+Thirteen circuits for F1 26 (Unity 6.3 LTS, URP): Monaco, COTA, Miami, Las Vegas, Buddh, Interlagos, Montreal, Baku, Jeddah, Madrid, Zandvoort, Hungaroring and Mexico City.
 
 ![Previews](Previews/all_circuits.jpg)
+
+![Previews of Jeddah, Madrid, Zandvoort, Hungaroring and Mexico City](Previews/new_circuits_dec2026.jpg)
 
 *Blender renders. The pack has passed its tests in Blender but has not been opened in Unity yet.*
 
@@ -12,6 +14,8 @@ Eight circuits for F1 26 (Unity 6.3 LTS, URP): Monaco, COTA, Miami, Las Vegas, B
 3. The import script expects the circuit folders inside `Assets/.../F1_v2_Circuits`, so keep that folder name.
 
 Each circuit folder holds `FBX`, `Textures` and `<circuit>_track_data.json`. Blender and OBJ files are not included, so `MANIFEST.sha256` lists some files that are not here.
+
+Zandvoort's banked corners and Madrid's Turn 12 are flat for now: the game stores one height per lap position, so banking needs a game change first.
 
 ## Sources and limits
 See [INVENTORY.md](INVENTORY.md) for every source, its licence and what is approximate.

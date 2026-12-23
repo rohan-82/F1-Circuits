@@ -2,23 +2,26 @@ import sys, os, shutil, time, bpy, mathutils
 from landmarks import *; import landmarks as LM, refine as RF
 key=sys.argv[1]; TX='/home/claude/gz/tex/'; OUT=f'/home/claude/gz/out/{key}/'; t0=time.time()
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT+'Textures')
-o=prep(key); o['lmk']=[]; o['sm']={'cota':('Seats_Grey','Metal_Red'),'miami':('Teal','Metal_White'),'lasvegas':('Metal_Dark','Metal_Dark'),'buddh':('Orange','Metal_White')}.get(key,('Seats_Grey','Metal_White'))
-o['maxtrees']={'lasvegas':2600,'miami':2200}.get(key,2600)
+o=prep(key); o['lmk']=[]; o['sm']={'cota':('Seats_Grey','Metal_Red'),'miami':('Teal','Metal_White'),'lasvegas':('Metal_Dark','Metal_Dark'),'buddh':('Orange','Metal_White'),'zandvoort':('Orange','Metal_White'),'jeddah':('Teal','Metal_White')}.get(key,('Seats_Grey','Metal_White'))
+o['maxtrees']={'lasvegas':2600,'miami':2200,'hungaroring':4200,'zandvoort':3600,'madrid':3200,'mexico':3400}.get(key,2600)
 rep=RF.refine(key,o['tr']) if key in('cota','miami','lasvegas','montreal','baku') else None
 sepm=RF.separate(o['tr']) if key=='baku' else 0.
 if key=='buddh': auto_corners(o)
 pit_line(o)
+import five as FV
+if key in FV.KEYS: FV.before(o)
 import verge as VG, aerial as AE
 if key=='miami': o['run']=[(a,b,sd,d0,d1+7.,ty) for a,b,sd,d0,d1,ty in o['run']]
-o['c'].setdefault('accent',{'interlagos':'#2c7a48','miami':'#2aa5ad'}.get(key,'#1f97a8'))
+o['c'].setdefault('accent',{'interlagos':'#2c7a48','miami':'#2aa5ad','jeddah':'#17805c'}.get(key,'#1f97a8'))
 if key=='lasvegas': o['run']=[(a,b,sd,d0,30. if ty=='a' else d1,ty) for a,b,sd,d0,d1,ty in o['run']]   # escape roads straight on at the 90-degree corners
 if key=='monaco': o['tun']=tuple((v-o['T']['monaco_sh'])%o['T']['len']*o['tr'].L/o['T']['len'] for v in(623,979)); o['named']=('Chapelle Sainte-Dévote','Cathédrale Notre-Dame-Immaculée','Palais princier de Monaco','Musée Océanographique'); o['lights']=[]
 if key=='baku': o['run']=[(a,b,sd,d0,26. if ty=='a' else d1,ty) for a,b,sd,d0,d1,ty in o['run']]
-o['vg']=VG.Verge(o,key); corridor(o); sc=Scene(); col=[]
-o['g']=Ground(o['tr'],o['dem'],o['B'],step={'interlagos':4.5,'cota':6.,'monaco':4.}.get(key,8.),pit=(o['p'],o['py'],o['pitW']),margin={'lasvegas':620,'cota':340,'miami':330,'monaco':430}.get(key,520),synth=(lambda x,z:2.2*np.sin(np.asarray(x)/310)*np.cos(np.asarray(z)/270)+1.2*np.sin(np.asarray(x)/97+1)+4) if key=='buddh' else None)
+o['vg']=VG.Verge(o,key); corridor(o); FV.tidy_walls(o) if key in FV.KEYS else None; sc=Scene(); col=[]
+o['g']=Ground(o['tr'],o['dem'],o['B'],step={'interlagos':4.5,'cota':6.,'monaco':4.,'zandvoort':5.,'hungaroring':6.,'mexico':6.,'madrid':6.,'jeddah':6.}.get(key,8.),pit=(o['p'],o['py'],o['pitW']),margin={'jeddah':400,'zandvoort':600,'hungaroring':480,'madrid':430,'mexico':430,'lasvegas':620,'cota':340,'miami':330,'monaco':430}.get(key,520),synth=(lambda x,z:2.2*np.sin(np.asarray(x)/310)*np.cos(np.asarray(z)/270)+1.2*np.sin(np.asarray(x)/97+1)+4) if key=='buddh' else None) if key!='jeddah' else Ground(o['tr'],None,o['B'],step=6.,pit=(o['p'],o['py'],o['pitW']),margin=400,synth=lambda x,z:np.zeros(np.shape(x))+3.6)
 if key=='monaco': import monaco as MC; MC.pre(o)
 import extras as EX; EX.after_ground(o)
-ribbons(o,sc); wear(o,sc); walls(o,sc,col); pits(o,sc,col); grid_gantry(o,sc); stands(o,sc); terrain(o,sc); o['vg'].write(OUT+'Textures/'); macro(o,OUT+'Textures/TerrainMacro_A.jpg'); streets(o,sc); buildings(o,sc); getattr(LM,key)(o,sc); EX.finish(o,sc); parked(o,sc); trees(o,sc); EX.growth(o,sc); furniture(o,sc)
+if key in FV.KEYS: FV.after_ground(o)
+ribbons(o,sc); wear(o,sc); walls(o,sc,col); pits(o,sc,col); FV.pit_outer(o,sc,col) if key in FV.KEYS else None; grid_gantry(o,sc); FV.bowls(o,sc) if key in FV.KEYS else None; stands(o,sc); terrain(o,sc); o['vg'].write(OUT+'Textures/'); macro(o,OUT+'Textures/TerrainMacro_A.jpg'); streets(o,sc); buildings(o,sc); getattr(LM,key)(o,sc); EX.finish(o,sc); parked(o,sc); trees(o,sc); EX.growth(o,sc); furniture(o,sc)
 M=sc.merged(); tr=o['tr']; print('geometry',round(time.time()-t0),'s',sum(len(f) for _,f,_ in M.values()),'tris',o['bcount'])
 # ---- colliders: one height source, same vertices as the visible surface
 def concat(names): 
@@ -31,7 +34,7 @@ M[('Road_Collider','')]=(*RC,np.zeros((len(RC[0]),2))); M[('Wall_Collider','')]=
 # ---- blender
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; S.unit_settings.system='METRIC'
 EM={'LightPanel':((1,.95,.86),14),'LightRed':((1,.03,.02),8 if not o['c']['night'] else 14),'LightGreen':((.05,1,.2),3),'NeonPink':((1,.08,.45),9),'NeonCyan':((.05,.75,1),9),'NeonAmber':((1,.55,.13),9)}
-FLAT={'BlueGlassRail':((.35,.5,.58,.35),.05),'CabinGlass':((.25,.35,.45,.5),.05),'FountainMist':((.85,.92,1,.22),.6),'MarinaWater':((.05,.36,.55,1),.05),'Bark':((.17,.115,.075,1),.85),'FlagGreen':((.02,.25,.05,1),.6),'Marble':((.80,.78,.73,1),.3),'BalloonBlue':((.02,.06,.32,1),.25),'PoolWater':((.03,.42,.62,1),.04),'PoolTile':((.45,.75,.82,1),.3),'YachtWhite':((.86,.87,.88,1),.12),'YachtNavy':((.012,.025,.07,1),.08),'YachtGrey':((.32,.34,.36,1),.15),'YachtGlass':((.012,.016,.02,1),.05),'SunPad':((.75,.70,.60,1),.8),'GoldLeaf':((.62,.40,.10,1),.3),'WindowDark':((.03,.04,.05,1),.08),'BalconySlab':((.74,.72,.67,1),.6),'AwningRed':((.42,.02,.03,1),.8),'ChapelCream':((.72,.60,.40,1),.85),'TunnelStripe':((.55,.04,.05,1),.4),'OldStone':((.43,.35,.24,1),.9),'OldStoneDark':((.27,.21,.14,1),.92),'CarWhite':((.72,.72,.70,1),.25),'CarSilver':((.36,.37,.38,1),.25),'CarBlack':((.02,.02,.022,1),.2),'CarRed':((.38,.02,.02,1),.25),'CarBlue':((.03,.07,.22,1),.25),'CarGlass':((.015,.02,.025,1),.06),'Tyre':((.02,.02,.02,1),.85)}
+FLAT={'FlagRed':((.55,.015,.025,1),.7),'FlagYellow':((.85,.52,.02,1),.7),'BlueGlassRail':((.35,.5,.58,.35),.05),'CabinGlass':((.25,.35,.45,.5),.05),'FountainMist':((.85,.92,1,.22),.6),'MarinaWater':((.05,.36,.55,1),.05),'Bark':((.17,.115,.075,1),.85),'FlagGreen':((.02,.25,.05,1),.6),'Marble':((.80,.78,.73,1),.3),'BalloonBlue':((.02,.06,.32,1),.25),'PoolWater':((.03,.42,.62,1),.04),'PoolTile':((.45,.75,.82,1),.3),'YachtWhite':((.86,.87,.88,1),.12),'YachtNavy':((.012,.025,.07,1),.08),'YachtGrey':((.32,.34,.36,1),.15),'YachtGlass':((.012,.016,.02,1),.05),'SunPad':((.75,.70,.60,1),.8),'GoldLeaf':((.62,.40,.10,1),.3),'WindowDark':((.03,.04,.05,1),.08),'BalconySlab':((.74,.72,.67,1),.6),'AwningRed':((.42,.02,.03,1),.8),'ChapelCream':((.72,.60,.40,1),.85),'TunnelStripe':((.55,.04,.05,1),.4),'OldStone':((.43,.35,.24,1),.9),'OldStoneDark':((.27,.21,.14,1),.92),'CarWhite':((.72,.72,.70,1),.25),'CarSilver':((.36,.37,.38,1),.25),'CarBlack':((.02,.02,.022,1),.2),'CarRed':((.38,.02,.02,1),.25),'CarBlue':((.03,.07,.22,1),.25),'CarGlass':((.015,.02,.025,1),.06),'Tyre':((.02,.02,.02,1),.85)}
 mats={}; used=set()
 def tex(nt,f,cs='sRGB'):
     if f not in used: shutil.copy(TX+f,OUT+'Textures/'+f) if not f.startswith(('TerrainMacro','Verge')) else 0; used.add(f)
@@ -107,7 +110,7 @@ for p,q in zip(k,np.r_[k[1:],k[0]+tr.n]):
     L=(q-p)*tr.ds
     if L>480: R.append((L,p*tr.ds,q*tr.ds))
 R=sorted(sorted(R)[-2:],key=lambda x:x[1]); dz=[[round((x[1]-90)%tr.L),round((x[1]+110)%tr.L),round((x[2]-70)%tr.L)] for x in R]
-gid={'cota':'usa','miami':'miami','lasvegas':'lasvegas','buddh':'india','interlagos':'brazil','montreal':'canada','baku':'azerbaijan','monaco':'monaco'}[key]
+gid={'cota':'usa','miami':'miami','lasvegas':'lasvegas','buddh':'india','interlagos':'brazil','montreal':'canada','baku':'azerbaijan','monaco':'monaco','jeddah':'saudiarabia','madrid':'madrid','zandvoort':'netherlands','hungaroring':'hungary','mexico':'mexico'}[key]
 near_=lambda v:[round(float(x),2) for x in np.interp(s6,tr.s,v,period=tr.L)]
 def surf(q):
     g=o['vg'].g; r=[]
@@ -125,7 +128,7 @@ def _codes(sg,wall):
     return out
 data['_new_line']=[round(float(o['line'][a_%o['tr'].n]),2) for a_ in _ci]; data['_new_surfL']=_codes(-1,data['_new_wallL']); data['_new_surfR']=_codes(1,data['_new_wallR'])
 json.dump({gid:data},open(OUT+f'{key}_track_data.json','w'),separators=(',',':')); json.dump({'frame':'Unity world: x east, y up, z north','floodlights':[[l[0],l[1],-l[2]] for l in o['lights']],'trees':[[t[0],t[1],-t[2],t[3],t[4]] for t in o.get('treelist',[])]},open(OUT+f'{key}_placements.json','w'),separators=(',',':'))
-rp={'circuit':o['c']['name'],'lap_m':round(float(tr.L),1),'official_m':tr.official,'elev_range_m':round(float(np.ptp(tr.y)),2),'max_grade_pct':round(float(np.abs(np.diff(tr.y)).max()/tr.ds*100),2),'line_fix':rep,'carriageways_moved_apart_m':round(sepm,1),'buildings':o['bcount'],'tris_LOD0':int(sum(v[1] for k,v in stats.items() if not k.endswith('_LOD1') and 'Collider' not in k)),'tris_LOD1':int(sum(v[1] for k,v in stats.items() if not k.endswith('_LOD0') and 'Collider' not in k)),'objects':len(stats),'submeshes':int(sum(v[2] for k,v in stats.items() if not k.endswith('_LOD1'))),'materials':len(mats),'trees':len(o.get('treelist',[])),'parked_cars':o.get('ncars',0),'barrier_from_map_share':o['railshare'],'extra':{k:o[k] for k in('sphere','tower','stadium','marina') if k in o},'stats':stats}
+rp={'circuit':o['c']['name'],'lap_m':round(float(tr.L),1),'official_m':tr.official,'elev_range_m':round(float(np.ptp(tr.y)),2),'max_grade_pct':round(float(np.abs(np.diff(tr.y)).max()/tr.ds*100),2),'line_fix':rep,'carriageways_moved_apart_m':round(sepm,1),'buildings':o['bcount'],'tris_LOD0':int(sum(v[1] for k,v in stats.items() if not k.endswith('_LOD1') and 'Collider' not in k)),'tris_LOD1':int(sum(v[1] for k,v in stats.items() if not k.endswith('_LOD0') and 'Collider' not in k)),'objects':len(stats),'submeshes':int(sum(v[2] for k,v in stats.items() if not k.endswith('_LOD1'))),'materials':len(mats),'trees':len(o.get('treelist',[])),'parked_cars':o.get('ncars',0),'generated_infill_houses':o.get('infill',0),'barrier_from_map_share':o['railshare'],'extra':{k:o[k] for k in('sphere','tower','stadium','marina') if k in o},'stats':stats}
 json.dump(rp,open(OUT+f'{key}_report.json','w'),indent=1,default=float); print({k:v for k,v in rp.items() if k!='stats'})
 # ---- exports
 FB=OUT+'FBX/'; os.makedirs(FB); kw=dict(use_selection=True,axis_forward='Z',axis_up='Y',apply_scale_options='FBX_SCALE_ALL',bake_space_transform=True,mesh_smooth_type='OFF',path_mode='RELATIVE',use_mesh_modifiers=False,add_leaf_bones=False,bake_anim=False,object_types={'MESH','EMPTY'})

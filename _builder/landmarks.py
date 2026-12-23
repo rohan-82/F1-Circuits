@@ -163,6 +163,7 @@ def baku(o,sc):
                 w=(1+.42*math.sin(min(u*1.9,1.)*math.pi*.5)*1.)*(1-max(0,(u-.42)/.58)**1.75)*.78+.004; sh=11*max(0,u-.35)**1.6; xy=np.c_[np.cos(t)*24*w,np.sin(t)*17*w]; V[i]=np.c_[x+xy[:,0]*dv[0]+xy[:,1]*pv[0]+dv[0]*sh,np.full(n+1,y-3+u*(H+3)),z+xy[:,0]*dv[1]+xy[:,1]*pv[1]+dv[1]*sh]; U[i]=np.c_[t/6.283*4,np.full(n+1,u*H/32)]
             F=grid_faces(len(lv),n+1); a_=V.reshape(-1,3)[F[0]] ; nn=np.cross(a_[1]-a_[0],a_[2]-a_[0]); out=(a_.mean(0)-[x,0,z])*[1,0,1]; F=F if nn@out>0 else F[:,::-1]; sc.add(ob,'Facade_BlueGlass',V,F,U)
             o.setdefault('extra_l',{})['flame_%d'%H]=[round(x),round(y),round(z)]
+from five import jeddah,madrid,zandvoort,hungaroring,mexico
 def interlagos(o,sc): pass
 
 def monaco(o,sc):

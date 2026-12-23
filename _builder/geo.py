@@ -110,6 +110,9 @@ class Ground:
     def hl(g,x,z):
         """height of the terrain mesh as rendered"""
         x=np.atleast_1d(np.asarray(x,float)); z=np.atleast_1d(np.asarray(z,float)); return map_coordinates(g.low,[(z-g.z0)/g.step,(x-g.x0)/g.step],order=1,mode='nearest')
+    def ht(g,x,z):
+        """exact height of the terrain triangles"""
+        x=np.atleast_1d(np.asarray(x,float)); z=np.atleast_1d(np.asarray(z,float)); u=np.clip((x-g.x0)/g.step,0,g.nx-1.001); v=np.clip((z-g.z0)/g.step,0,g.nz-1.001); j,i=u.astype(int),v.astype(int); a,b=u-j,v-i; L=g.low; h0,hx,hz,h1=L[i,j],L[i,j+1],L[i+1,j],L[i+1,j+1]; return np.where(a>=b,h0+(hx-h0)*a+(h1-hx)*b,h0+(hz-h0)*b+(h1-hz)*a)
     def h(g,x,z):
         x=np.asarray(x,float); r=map_coordinates(g.H,[(np.atleast_1d(np.asarray(z,float))-g.z0)/g.step,(np.atleast_1d(x)-g.x0)/g.step],order=1,mode='nearest')
         if getattr(g,'farg',None):

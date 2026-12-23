@@ -11,6 +11,11 @@
 | Autodromo Jose Carlos Pace | 4310 / 4309 m | 42.9 m | 1,442,736 | 10741 / 384 | 1.38 cm | Generic control tower added; no other landmarks |
 | Circuit Gilles-Villeneuve | 4362 / 4361 m | 5.2 m | 901,079 | 203 / 2740 | 0.33 cm | Barriers 55-66% mapped; Biosphere |
 | Baku City Circuit | 5966 / 6003 m | 26.7 m | 1,059,630 | 1024 / 843 | 4.21 cm | Old-city wall added along the west side: route approximate (not in the map data); Maiden Tower and Flame Towers simplified |
+| Jeddah Corniche Circuit | 6191 / 6175 m | 2.3 m | 1,062,155 | 0 / 221 | 0.28 cm | NEW (Dec 2026). Night. Mapped Red Sea coastline, lagoon, yacht club pontoons and the two buildings that span the track. Sail Tower at its published 264.7 m, shape simplified |
+| Madring (Madrid) | 5425 / 5414 m | 24.4 m | 1,247,695 | 448 / 912 | 0.88 cm | NEW (Dec 2026). M-11 motorway bridges over the track, exhibition halls, 54 m flag. Least proven of the thirteen: see gaps |
+| Circuit Zandvoort | 4255 / 4259 m | 8.8 m | 1,284,455 | 74 / 3154 | 0.38 cm | NEW (Dec 2026). Mapped beach, sea, lakes, town, gravel; barriers 41-49% mapped. Flat corners, see gaps |
+| Hungaroring | 4368 / 4381 m | 34.8 m | 1,166,013 | 2 / 437 | 0.58 cm | NEW (Dec 2026). Valley heights from car data, main stand on its mapped outline, woods |
+| Autodromo Hermanos Rodriguez | 4310 / 4304 m | 2.6 m | 1,281,072 | 107 / 4688, plus 2375 generated | 0.25 cm | NEW (Dec 2026). Stadium section with stands on the mapped outline, Palacio de los Deportes dome, baseball stadium roof; barriers 70-91% mapped |
 
 "Mapped height" = height or floor count recorded in OpenStreetMap. "Typical height" = real footprint, guessed height.
 
@@ -45,4 +50,10 @@ The F1-3D-trackmaps repo has no licence file. Only its data extracts were used, 
 - Monaco: most building heights are typical values, not measured. The pit lane has a 5 cm lip at one point near its entry.
 - Ground beyond the walls at COTA and Miami is a 0.6 m/pixel photo: soft up close.
 - Las Vegas: Turn 5 was rebuilt from car positions. Hotels are real footprints with generic facades. Kerbs lack the card-suit artwork.
+- Banking: Zandvoort Turns 3 and 14 and Madrid's Turn 12 (La Monumental, built to 24%) are FLAT here, because `elev` holds one height per lap position. They will drive slower and look wrong until the game supports banking.
+- Madrid: opened in 2026, so little can be cross-checked. Terrain data is older than the circuit. Track width is 12 m throughout (the real start straight is wider). Stand positions and rows, the flag's exact spot and motorway deck heights are approximate. The ground between Turn 2 and the pit exit has a crease of up to half a metre, away from the run-offs.
+- Jeddah: Diamond Tower is unfinished in reality and its built height is not published, so it is a plain low concrete frame. Building heights are typical values. Palms, lamp positions and yachts are generated. The pit exit is mapped as a short tunnel; here it is at track level.
+- Zandvoort: small dune humps are generated on the mapped dune areas; they are not surveyed.
+- Mexico City: 2,375 houses and sheds south of the track are generated along real streets, because the map has no buildings there. Dome rise and roof heights are estimated.
+- Kerb and run-off colours on these five are plain or typical, not matched to photos.
 - v1 fault fixed here: v1 barriers cross the pit lane at several circuits. Do not use v1 for racing.

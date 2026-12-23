@@ -104,6 +104,6 @@ class Verge:
             cv2.imwrite(out+f'Verge{seg:02d}_A.jpg',img.clip(0,255).astype(np.uint8)[::-1],[1,90])
 def paint(key,s,d):
     if key=='miami': return np.where(d<3.0,3,np.where(d<3.6,5,8)).astype(np.uint8)
-    if key in('buddh','lasvegas','baku','montreal'): return np.ones(len(d),np.uint8)
-    if key=='interlagos': return np.full(len(d),8,np.uint8)
+    if key in('buddh','lasvegas','baku','montreal','madrid','zandvoort','hungaroring','mexico'): return np.ones(len(d),np.uint8)
+    if key in('interlagos','jeddah'): return np.full(len(d),8,np.uint8)
     return np.full(len(d),[3,5,4][int(s/3.4)%3],np.uint8)

@@ -15,6 +15,16 @@ CF={
  'monaco':dict(src='mc-1929',name='Circuit de Monaco',short='Monte Carlo',country='Monaco',gp='Monaco Grand Prix',W=5.,kind='street',night=False,grass='Grass_Green',kerb='Kerb_RedWhite',alt='Kerb_RedWhite',paint='Asphalt_Runoff',tree='Leaves',base='#a9a294',scen='city',tmax=1150,armco=True,
    stands=[(2430,2470,1,14,0),(2470,2510,1,14,0),(2510,2545,1,14,0),(2580,2620,-1,9,0),(2620,2660,-1,9,0),(2660,2700,-1,9,0),(3010,3050,-1,9,0),(195,235,-1,10,0),(2120,2160,1,8,0),(2250,2290,-1,8,0),(2300,2340,-1,8,0)]),
 }
+CF.update(
+ jeddah=dict(src='sa-2021',name='Jeddah Corniche Circuit',short='Jeddah',country='Saudi Arabia',gp='Saudi Arabian Grand Prix',W=6.,kind='street',night=True,grass='Dirt',kerb='Kerb_GreenWhite',alt='Kerb_RedWhite',paint='Asphalt_Runoff',tree='Palm',base='#b09c78',scen='city',tmax=1500,
+   stands=[(150,300,1,22,0),(5930,6080,1,20,0),(5430,5530,1,16,0),(2380,2520,1,14,0),(4330,4400,1,14,0)]),
+ madrid=dict(src='es-2026',name='Madring',short='Madrid',country='Spain',gp='Spanish Grand Prix',W=6.,kind='semi',night=False,grass='Grass_Dry',kerb='Kerb_RedWhite',alt='Kerb_RedWhite',paint='Asphalt_Runoff',tree='Leaves',base='#a89a6c',scen='city',tmax=1300,
+   stands=[(q,q+23,-1,34,0,1) for q in range(2140,2790,24)]+[(5240,5440,-1,26,1),(20,150,-1,26,1),(1960,2080,-1,16,0),(3010,3090,1,16,0),(3380,3560,1,16,0),(620,760,-1,14,0)]),
+ zandvoort=dict(src='nl-1948',name='Circuit Zandvoort',short='Zandvoort',country='Netherlands',gp='Dutch Grand Prix',W=5.5,kind='perm',night=False,grass='Grass_Dry',kerb='Kerb_RedWhite',alt='Kerb_BlueWhite',paint='Asphalt_Runoff',tree='Leaves',base='#a39f68',scen='park',tmax=1400,
+   stands=[(120,330,-1,20,0),(4110,4230,-1,20,0),(430,560,-1,24,0),(860,960,1,16,0),(3230,3330,-1,18,0),(3420,3560,-1,18,0),(3610,3900,-1,24,0),(1700,1800,-1,14,0)]),
+ hungaroring=dict(src='hu-1986',name='Hungaroring',short='Budapest',country='Hungary',gp='Hungarian Grand Prix',W=6.,kind='perm',night=False,grass='Grass_Green',kerb='Kerb_RedWhite',alt='Kerb_GreenWhite',paint='Asphalt_Runoff',tree='Leaves',base='#76863e',scen='park',tmax=1400,stands=[]),
+ mexico=dict(src='mx-1962',name='Autodromo Hermanos Rodriguez',short='Mexico City',country='Mexico',gp='Mexico City Grand Prix',W=6.5,kind='perm',night=False,grass='Grass_Green',kerb='Kerb_RedWhite',alt='Kerb_GreenWhite',paint='Asphalt_Runoff',tree='Leaves',base='#948d79',scen='city',tmax=1300,
+   stands=[(300,560,-1,18,0),(1180,1240,-1,14,0)]))
 HW={'motorway':13,'motorway_link':6,'trunk':12,'trunk_link':6,'primary':11,'secondary':10,'tertiary':8,'primary_link':6,'secondary_link':6,'tertiary_link':6,'residential':7,'unclassified':7,'service':5,'living_street':6}
 
 def svg_track():
@@ -231,6 +241,13 @@ def pits(o,sc,col):
         box=sc.box
     q_=_S()
     # building: straight fit along the boxes
+    if o['key'] in('jeddah','madrid','zandvoort','hungaroring','mexico'):   # keep the building clear of the other parts of the lap
+        from shapely.ops import unary_union as uu_; n_=tr.n; mid_=o['pi'][len(o['pi'])//2]; far_=[k for k in range(0,n_,3) if min((k-mid_)%n_,(mid_-k)%n_)*tr.ds>max(260,(hi-lo)*1.15)]; Lf=tr.P-tr.Rt*(o['B'][0]+2.2)[:,None]; Rg=tr.P+tr.Rt*(o['B'][1]+2.2)[:,None]; oth=uu_([Polygon([Lf[k],Lf[(k+3)%n_],Rg[(k+3)%n_],Rg[k]]).convex_hull for k in far_]); l0,h0=lo,hi
+        def fp_(l,h): a=p[l];b=p[h];d=(b-a)/np.hypot(*(b-a)); nr=np.array([-d[1],d[0]])*osg; ex=((p[l:h+1]-a)@nr).max(); q=a+nr*(ex+w+6.8); return Polygon([q-d*2,q+(b-a)+d*2,q+(b-a)+d*2+nr*20.5,q-d*2+nr*20.5])
+        while hi-lo>25 and fp_(lo,hi).intersects(oth):
+            lo,hi=(lo+3,hi) if fp_(lo+3,hi).intersection(oth).area<fp_(lo,hi-3).intersection(oth).area else (lo,hi-3)
+        if (lo,hi)!=(l0,h0): print('pit building shortened',l0,h0,'->',lo,hi)
+        J=np.arange(lo,hi+1)
     a,b=p[lo],p[hi]; L=np.hypot(*(b-a)); d=(b-a)/L; nr=np.array([-d[1],d[0]])*osg; yaw=math.atan2(d[1],d[0]); ex=((p[J]-a)@nr).max(); base=a+nr*(ex+w+(6.8 if o['key']!='monaco' else 2.6)); bay=6.2; nb=int(L//bay); yb=np.interp(np.arange(nb+1)*bay,np.linspace(0,L,len(J)),y[J]); o['pitbld']=(base,d,nr,L,yb); X=lambda u,v,h:np.array([base[0]+d[0]*u+nr[0]*v,h,base[1]+d[1]*u+nr[1]*v]); y0=yb.min(); D=17. if o['key']!='monaco' else 6.5; H1=4.2; top={'cota':12.5,'lasvegas':19.5,'miami':13}.get(o['key'],12.); y1=yb.max()+H1; ob='PitBuilding'
     for i in range(nb):   # plinth so the garages never hang over a slope
         cc=X((i+.5)*bay,D/2-1.,yb[i]-10.); sc.box(ob,'Concrete',cc,(bay+.02,9.97,D+2.),yaw,uvm=4)
@@ -309,7 +326,7 @@ def stand(sc,cel,a,b,back,rows,roof,mats=('Seats_Grey','Metal_White')):
                 if o_==n0: sc.tube(o_,'Metal_White',g+back*(D+.3)+[0,H+1.5,0],g+back*(D*.35)+[0,H+5.6,0],.12,n=5)
 
 def stands(o,sc):
-    tr=o['tr']; used=[]
+    tr=o['tr']; used=o.get('used',[])
     from world import corrpoly
     cp=corrpoly(o,1.2)
     def ok(poly): 

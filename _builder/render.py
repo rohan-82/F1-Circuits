@@ -1,6 +1,6 @@
 """python3 render.py key name:s:mode[:d[:h[:look]]] ... ; mode chase|heli|x,y,z>x,y,z"""
 import sys,bpy,pickle,math,numpy as np,mathutils
-key=sys.argv[1]; bpy.ops.wm.open_mainfile(filepath=f'/home/claude/gz/out/{key}/{key}.blend'); S=bpy.context.scene; D=pickle.load(open(f'/home/claude/gz/out/{key}_dbg.pkl','rb')); n=D['n']; night=S.get('gz_night',False)
+key=sys.argv[1]; bpy.ops.wm.open_mainfile(filepath=f'/home/claude/gz/out/{key}/{key}.blend'); S=bpy.context.scene; D=pickle.load(open(f'/home/claude/gz/out/{key}_dbg.pkl','rb')); n=D['n']; night=S.get('gz_night',False) and not __import__('os').environ.get('DAY')
 S.render.engine='CYCLES'; S.cycles.device='CPU'; S.cycles.samples=int(__import__('os').environ.get('SPP','24')); S.cycles.use_denoising=True; S.cycles.max_bounces=4; S.cycles.transparent_max_bounces=24; S.cycles.use_adaptive_sampling=True; S.cycles.adaptive_threshold=.06
 S.render.resolution_x,S.render.resolution_y=(1280,720); S.render.resolution_percentage=int(__import__('os').environ.get('PCT','75')); S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.render.image_settings.file_format='JPEG'; S.render.image_settings.quality=92
 w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; nt=w.node_tree; bg=nt.nodes['Background']

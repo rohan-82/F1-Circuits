@@ -26,7 +26,7 @@ v2 also adds `_new_surfL` / `_new_surfR`: one string per `ctrl` point, one digit
 (0 grass, 1 tarmac, 2 gravel, 3-6 and 8 painted tarmac, 7 paving). Use it for grip, dust and slowing in the gravel.
 Use the wall arrays for wall contact. Until then `bar` holds the median and WILL be wrong in places.
 - The barrier has a real opening where the pit lane leaves and rejoins. The wall arrays still give a distance there: ignore them for a car in the pit lane.
-- `pitSide` -1 = left. No track in v1.5.1 uses -1, so check that the game supports it (COTA, Las Vegas, Interlagos, Montreal and Baku need it).
+- `pitSide` -1 = left. No track in v1.5.1 uses -1, so check that the game supports it (COTA, Las Vegas, Interlagos, Montreal, Baku and Jeddah need it).
 - `drs`, `sectors` and `blurb` are computed guesses or empty. Set them yourself.
 - Las Vegas (`lasvegas`) and Baku (`azerbaijan`) reuse ids already in v1.5.1 and replace those entries. The build's procedural scenery for them must be switched off.
 
@@ -39,6 +39,12 @@ No skid marks are baked in. Kerbs rise 5 cm visually but are not in the collider
 - `11_RoadWear` is a thin transparent layer (racing line, patches, sealed cracks) 3.5-5.5 mm above `Road`. Draw your skid marks above it, or leave the file out. It is not in the collider.
 - `_new_line`: racing-line offset in metres (right +) per `ctrl` point. Computed from geometry only; useful as an AI starting line.
 - Monaco (`monaco`): `10_Harbour` holds the quays, pool and yachts. The tunnel runs from about 1,510 to 1,865 m; put real lights at the positions in `monaco_placements.json` and add a reflection probe inside. If v1.5.1 already has a Monaco entry, this one replaces it.
+
+## Added December 2026
+Jeddah (`saudiarabia`, night), Madrid (`madrid`), Zandvoort (`netherlands`), Hungaroring (`hungary`) and Mexico City (`mexico`). All five ids are new to v1.5.1.
+- Zandvoort's banked corners and Madrid's Turn 12 are flat: the game stores one height per lap position. Banking needs a game change first.
+- Update `Unity/Editor/F126CircuitImporter.cs` too (two new flag colours).
+- Jeddah has floodlight positions in `jeddah_placements.json`: bake them or run only the nearest 8-12, as at Las Vegas.
 
 ## Performance presets
 Low: hide `04_Grandstands`, `07_Vegetation`, `08_Trackside`, LOD bias 0.5. Medium: LOD bias 1. High/Ultra: LOD bias 2.

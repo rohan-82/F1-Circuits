@@ -19,7 +19,7 @@ public class F126CircuitImporter : AssetPostprocessor
     static readonly Dictionary<string, Color> Flat = new Dictionary<string, Color>
     {
         { "BlueGlassRail", new Color(.35f, .5f, .58f, .35f) }, { "CabinGlass", new Color(.25f, .35f, .45f, .5f) }, { "FountainMist", new Color(.85f, .92f, 1f, .22f) },
-        { "MarinaWater", new Color(.05f, .36f, .55f) }, { "Bark", new Color(.17f, .115f, .075f) }, { "FlagGreen", new Color(.02f, .25f, .05f) },
+        { "MarinaWater", new Color(.05f, .36f, .55f) }, { "Bark", new Color(.17f, .115f, .075f) }, { "FlagGreen", new Color(.02f, .25f, .05f) }, { "FlagRed", new Color(.55f, .015f, .025f) }, { "FlagYellow", new Color(.85f, .52f, .02f) },
         { "CarWhite", new Color(.72f, .72f, .70f) }, { "CarSilver", new Color(.36f, .37f, .38f) }, { "CarBlack", new Color(.02f, .02f, .022f) },
         { "CarRed", new Color(.38f, .02f, .02f) }, { "CarBlue", new Color(.03f, .07f, .22f) }, { "CarGlass", new Color(.015f, .02f, .025f) },
         { "Tyre", new Color(.02f, .02f, .02f) }, { "OldStone", new Color(.43f, .35f, .24f) }, { "OldStoneDark", new Color(.27f, .21f, .14f) },

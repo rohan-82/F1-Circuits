@@ -15,6 +15,8 @@ def macro(o,path):
     T=lambda r:((np.asarray(r)-[g.x0,g.z0])*k*8).round().astype(np.int32)
     col={'grass':(98,118,62),'wood':(62,80,42),'scrub':(108,108,66),'parking':(98,98,100),'pave':(150,146,138),'water':(58,96,112),'river':(58,96,112),'sand':(205,184,140),'constr':(150,128,98),'comm':(132,126,116),'indus':(128,126,122),'resid':(128,128,104),'golf':(90,126,60),'pitch:acrylic':(52,96,140),'pitch:':(92,120,66),'pitch:grass':(92,126,62),'wet':(80,100,70),'rock':(140,126,108),'runoffA':(92,92,96),'gravel':(196,176,136)}
     if c['kind']=='street' and o['key']=='lasvegas': col.update({'comm':(112,108,102),'grass':(92,104,58)})
+    if o['key']=='madrid': col.update({'comm':(158,144,112),'resid':(134,132,108)})
+    if o['key']=='jeddah': col.update({'comm':(168,150,122),'resid':(160,144,118),'scrub':(150,136,100)})
     order=['resid','comm','indus','constr','wood','scrub','sand','golf','grass','pitch:','pitch:grass','pitch:acrylic','pave','parking','water','runoffA']
     for q in order:
         for e in o['osm']:
@@ -60,19 +62,19 @@ def terrain(o,sc):
     if o['dem']: a,x0,z0,s=dgrid(o['dem']['far']); a=gaussian_filter(a,1.5); Y=map_coordinates(a,[(Z-z0)/s,(X-x0)/s],order=1,mode='nearest')+g.far
     else: Y=g.base(X,Z)+g.far
     dx=np.maximum(np.maximum(g.x0-X,X-g.x0-w),0); dz=np.maximum(np.maximum(g.z0-Z,Z-g.z0-h),0); d=np.hypot(dx,dz); e=map_coordinates(g.low,[np.clip((Z-g.z0)/g.step,0,g.nz-1),np.clip((X-g.x0)/g.step,0,g.nx-1)],order=1); t=smooth(d/900); Y=(e-6*(d<st*1.0)-1.5)*(1-t)+Y*t
-    if o.get('sea') is not None: import shapely; m=shapely.contains_xy(o['sea'].buffer(45),np.c_[X.ravel(),Z.ravel()]).reshape(X.shape); Y=np.where(m,-14.,np.maximum(Y,-1.))
+    if o.get('sea') is not None: import shapely; m=shapely.contains_xy(o['sea'].buffer(45),np.c_[X.ravel(),Z.ravel()]).reshape(X.shape); Y=np.where(m,-14.,np.maximum(Y,o.get('seay',-1.7)+.7))
     g.farg=(ax[0],az[0],st,Y)
     Fq=grid_faces(len(az),len(ax)); Fq=Fq[~(d.ravel()[Fq]<=0).all(1)]
     sc.add('TerrainFar','Hillside' if o['key']=='monaco' else o['c']['grass'] if o['key']!='lasvegas' else 'Dirt',np.stack([X,Y,Z],-1),Fq,np.stack([X,Z],-1)/(9. if o['key']!='monaco' else 260.),up=True)
 def streets(o,sc):
-    tr=o['tr']; g=o['g']
+    tr=o['tr']; g=o['g']; key_mad=o['key']=='madrid'
     if o['key']=='monaco': return   # steep, tightly packed streets stay in the ground texture: no strips to float or clip
     for e in o['osm']:
         t=e['c'][3:].split(':')[0] if e['c'].startswith('hw:') else ''
         if t not in HW or t in('service','living_street'): 
             if t!='service': continue
         if o.get('photo') is not None and not (e.get('br') or (e.get('ly') or 0)>0): continue   # already in the photo
-        br=e.get('br') or (e.get('ly') or 0)>0
+        br=e.get('br') or (e.get('ly') or 0)>0; mj=key_mad and t.startswith(('motorway','trunk')); lf=(lambda s_,r_:np.interp(s_,*o['lift'][id(r_)]) if id(r_) in o['lift'] else s_*0-99.); br=mj or br
         w=HW[t]/2
         for a,r in e['r']:
             if a!='l' or len(r)<2: continue
@@ -82,22 +84,22 @@ def streets(o,sc):
             if d.min()>(420 if t!='service' else 130): continue
             q=(off>0).astype(int); lim=np.array([o['B'][x][j] for x,j in zip(q,i)]); tn=np.gradient(p,axis=0); tn/=np.linalg.norm(tn,axis=1,keepdims=True)+1e-9; nr=np.c_[-tn[:,1],tn[:,0]]
             y=g.h(p[:,0],p[:,1])+.10
-            if br and d.min()<lim.max()+12 and o['key']!='lasvegas' and t in('motorway','motorway_link','primary','secondary','trunk','tertiary'):
-                j=np.argmin(d); top=tr.y[i[j]]+7.2; y=np.maximum(y,top); ok=np.ones(n,bool)   # flyover above the circuit
+            if (mj and (lf(s,r)>y+.35).any()) or not mj and br and d.min()<lim.max()+12 and o['key']!='lasvegas' and (t in('motorway','motorway_link','primary','secondary','trunk','tertiary') or key_mad and t=='trunk_link'):
+                j=np.argmin(d); top=tr.y[i[j]]+7.2-(np.maximum(d-lim-14,0)*.075 if o['key']=='madrid' else 0); y=np.maximum(y,top if not mj else lf(s,r)); ok=np.ones(n,bool)   # flyover above the circuit
                 for sg in(-1,1): 
                     E=p+nr*sg*(w+.3); V=np.stack([np.c_[E[:,0],y-1.3,E[:,1]],np.c_[E[:,0],y+.95,E[:,1]]],1); U=np.stack([np.c_[s/3,s*0],np.c_[s/3,s*0+.75]],1); F=grid_faces(n,2); sc.add('Bridges','Concrete',V,F,U); sc.add('Bridges','Concrete',V,F[:,::-1],U)
                 Vb=np.stack([np.c_[(p+nr*u*(w+.3))[:,0],y-1.3,(p+nr*u*(w+.3))[:,1]] for u in(-1,1)],1); F=grid_faces(n,2); sc.add('Bridges','Concrete',Vb,F,np.zeros((n,2,2)));sc.add('Bridges','Concrete',Vb,F[:,::-1],np.zeros((n,2,2)))
                 for k in range(0,n,5):
                     if d[k]>lim[k]+2: 
                         for u in(-.6,.6): z=p[k]+nr[k]*u*w; sc.tube('Bridges','Concrete',(z[0],y[k]-9,z[1]),(z[0],y[k]-1.2,z[1]),.6,n=10)
-            else: ok=d>lim+w+1.2
+            else: ok=d>lim+w+1.2; br=br and not mj
             V=np.stack([np.c_[(p+nr*u*w)[:,0],y,(p+nr*u*w)[:,1]] for u in(-1,0,1)],1); 
-            if not (br and y.max()>g.h(p[:,0],p[:,1]).max()+3): 
+            if not (br and (y.max()>g.h(p[:,0],p[:,1]).max()+3 or key_mad and (y-g.h(p[:,0],p[:,1])).max()>.6)): 
                 for j in range(3): V[:,j,1]=g.h(V[:,j,0],V[:,j,2])+.10
             if not br: ok=ok&(np.ptp(V[...,1],axis=1)<1.1)&(np.abs(np.gradient(V[:,1,1]))/np.maximum(np.hypot(np.gradient(V[:,1,0]),np.gradient(V[:,1,2])),.1)<.28)
             U=np.zeros((n,3,2)); U[...,0]=[0,.5,1]; U[...,1]=s[:,None]/12; F=grid_faces(n,3).reshape(2,n-1,2,3)[:,ok[:-1]&ok[1:]].reshape(-1,3); sc.add('Streets','Street' if t!='service' else 'Asphalt_Runoff',V,F,U,up=True)
     for e in o['osm']:
-        if e['c'] in('water',) and o['key']!='monaco':
+        if e['c'] in('water',) and o['key']!='monaco' and 'pond' not in o:
             for p in polys(e):
                 d=tr.near(*p.centroid.coords[0])[0][0]
                 if p.area<60 or d>900: continue
@@ -108,6 +110,9 @@ def streets(o,sc):
                 for p in (list(pd.geoms) if hasattr(pd,'geoms') else [pd]):
                   if p.geom_type!='Polygon' or p.area<40: continue
                   rs=[ring(p.exterior)]+[ring(h) for h in p.interiors]; v,f=poly_tri(rs); sc.add('Water','Water',np.c_[v[:,0],np.full(len(v),y),v[:,1]],f,v/14,up=True)
+    if 'pond' in o:
+        import five as FV
+        for q,y in o['pond']: FV.surface(o,sc,q.buffer(2.5),y,'Water',14.)
 def corrpoly(o,pad=2.5):
     if ('corrp',pad) not in o:
         from shapely.ops import unary_union
@@ -161,7 +166,7 @@ def buildings(o,sc):
             if key=='monaco': m=('Facade_MonWhite' if (H>34 or tk or rng.random()<.22) else ['Facade_MonCream','Facade_MonOchre','Facade_MonPink','Facade_MonCream','Facade_Belle'][int(rng.integers(5))]) if kk!='parking' else 'Facade_Parking'
             elif 'Parking' in nm or kk=='parking': m='Facade_Parking'
             elif kk in('house','detached','shed','garage','static_caravan','outbuilding') or (p.area<330 and H<7.5): m='Facade_House'
-            elif kk in('industrial','warehouse'): m='Facade_Industrial'
+            elif kk in('industrial','warehouse') or 'Pabell' in nm: m='Facade_Industrial'
             elif any(w in nm for w in('Venetian','Venezia','Palazzo','Campanile','Forum')) and H>9: m='Facade_Venetian'
             elif 'Bellagio' in nm and H>9: m='Facade_Bellagio'
             elif any(w in nm for w in('Caesar','Augustus','Julius','Octavius','NOBU')) and H>9: m='Facade_Caesars'
@@ -261,14 +266,15 @@ def trees(o,sc):
     elif o['key'] in('cota','buddh','miami'):
         k={'cota':5200,'buddh':11000,'miami':1500}[o['key']]; X=rng.uniform(g.x0+10,g.x0+g.nx*g.step-20,k); Z=rng.uniform(g.z0+10,g.z0+g.nz*g.step-20,k); d=tr.near(X,Z)[0]; keep=(d>55)&(np.sin(X/83)+np.cos(Z/97)+rng.uniform(-.8,.8,k)>(.5 if o['key']!='buddh' else .1)); pts+=[(x,z,2) for x,z in zip(X[keep],Z[keep])]
     if not pts: return
-    P=np.array(pts); d,i,off=tr.near(P[:,0],P[:,1]); lim=np.array([max(o['lims'][int(a>0)][j]*0+o['B'][int(a>0)][j],0) for a,j in zip(off,i)]); m=(d>lim+{'montreal':9.,'interlagos':8.,'baku':7.,'buddh':8.,'cota':6.5,'miami':4.}.get(o['key'],3.))&(d<900); P=P[m];d=d[m]
+    P=np.array(pts); d,i,off=tr.near(P[:,0],P[:,1]); lim=np.array([max(o['lims'][int(a>0)][j]*0+o['B'][int(a>0)][j],0) for a,j in zip(off,i)]); m=(d>lim+{'zandvoort':6.,'hungaroring':9.,'mexico':8.,'madrid':6.,'montreal':9.,'interlagos':8.,'baku':7.,'buddh':8.,'cota':6.5,'miami':4.}.get(o['key'],3.))&(d<900); P=P[m];d=d[m]
     from shapely.strtree import STRtree
     S=STRtree(o['bpoly']+o['used']+([Polygon([o['pitbld'][0]-o['pitbld'][2]*30,o['pitbld'][0]+o['pitbld'][1]*o['pitbld'][3]-o['pitbld'][2]*30,o['pitbld'][0]+o['pitbld'][1]*o['pitbld'][3]+o['pitbld'][2]*24,o['pitbld'][0]+o['pitbld'][2]*24])] if 'pitbld' in o else [])+o.get('lmk',[])+[p for e in o['osm'] if e['c'] in('water','coast') and 'r' in e and o['key']!='monaco' for p in polys(e)]+([o['sea'].buffer(1.5)]+o['pools'] if o.get('sea') is not None else [])); hit=set(S.query([Point(a,b) for a,b in P[:,:2]],predicate='intersects')[0].tolist()); P=np.array([p for j,p in enumerate(P) if j not in hit]); d=tr.near(P[:,0],P[:,1])[0]
     j=np.argsort(d+np.where(P[:,2]==0,-60,0))[:o.get('maxtrees',3200)]; P=P[j]; Y=g.h(P[:,0],P[:,1]); pl=[]
     for (x,z,f),y in zip(P,Y):
         k=kd; h=rng.uniform(5,11) if kd!='Palm' else rng.uniform(8,14)
         if kd=='Palm' and f==1 and rng.random()<.6 : k='Leaves'; h=rng.uniform(5,9)
-        if o['key'] in('montreal',): h=rng.uniform(8,16)
+        if o['key'] in('montreal','hungaroring'): h=rng.uniform(8,16)
+        if o['key']=='zandvoort': h=rng.uniform(2.2,4.6)
         if o['key']=='lasvegas' and f==1: k='Cypress' if rng.random()<.4 else 'LeavesDry'; h=rng.uniform(5,9)
         c=cell(x,z,q=260); s=int(rng.integers(1e9)); shp=None
         if o['key'] in('monaco','interlagos') and k=='Leaves' and s%9<2: shp='umbrella'; h*=1.15
@@ -316,7 +322,7 @@ def parked(o,sc,maxn=900):
     for j in ok:
         x,z,yaw,p=cells[j]; q=Point(x,z)
         if not p.contains(q) or len(S.query(q.buffer(2.4),predicate='intersects')): continue
-        yaw+=math.pi*(rng.random()<.5)+rng.normal(0,.03); ca,sa=math.cos(yaw),math.sin(yaw); hh=g.hl([x+1.4*ca,x-1.4*ca,x-.8*sa,x+.8*sa],[z+1.4*sa,z-1.4*sa,z+.8*ca,z-.8*ca]); y=float(hh.mean())+.01; gx,gz=float(hh[0]-hh[1])/2.8,float(hh[2]-hh[3])/1.6; ob=f'Cars_c{cell(x,z)}'; m=MT[int(rng.choice(5,p=[.34,.27,.22,.09,.08]))]; W=.9
+        yaw+=math.pi*(rng.random()<.5)+rng.normal(0,.03); ca,sa=math.cos(yaw),math.sin(yaw); hh=(g.ht if 'pond' in o else g.hl)([x+1.4*ca,x-1.4*ca,x-.8*sa,x+.8*sa],[z+1.4*sa,z-1.4*sa,z+.8*ca,z-.8*ca]); y=float(hh.mean())+.01; gx,gz=float(hh[0]-hh[1])/2.8,float(hh[2]-hh[3])/1.6; ob=f'Cars_c{cell(x,z)}'; m=MT[int(rng.choice(5,p=[.34,.27,.22,.09,.08]))]; W=.9
         def Q(lx,ly,lz): return (x+lx*ca-lz*sa,y+ly+lx*gx+lz*gz,z+lx*sa+lz*ca)
         k=len(prof); w=np.where(prof[:,1]>1.2,W*.78,W); V=[Q(a,b,s*ww) for (a,b),ww in zip(prof,w) for s in(-1,1)]; F=[]; G=[]
         for f in range(k-1): (G if f in(2,4) else F).extend([[2*f,2*f+1,2*f+3],[2*f,2*f+3,2*f+2]])
