@@ -1,0 +1,30 @@
+F1 26 - v4 circuits: Baku, Lusail, Monaco
+Nothing here has been opened in Unity yet. This is the first real test.
+
+INSTALL
+1. Back up the project (or make a branch).
+2. In the Unity project, open F1_v2_Circuits and delete the old baku, lusail and monaco folders. Their old materials would be reused otherwise.
+3. Copy the three folders from "ongoing" in there. Copy only those three, not the "ongoing" folder itself.
+4. Replace Unity/Editor/F126CircuitImporter.cs with F126CircuitImporter_v4.cs.txt from this folder: rename it to F126CircuitImporter.cs first.
+   (It ends in .txt so Unity does not see two copies of the same script.)
+5. Use the new <circuit>_track_data.json files. Track ids are unchanged: azerbaijan, qatar, monaco.
+6. For every other circuit: right-click Textures/GroundDetail_A and choose Reimport. The old importer made grass and run-offs less than half as bright.
+
+ROAD WIDTH - needs code
+The road now changes width along the lap. "_new_halfW" holds half the width in metres, one value per control point.
+Until the game reads it, AI cars use the old single "halfW". Expect them to touch walls in Baku's castle (7.6 m wide) and in Monaco.
+
+LUSAIL LIGHTS
+lusail_placements.json: "floodlights" = masts round the lap, "pit_roof_lights" = rows under the pit roof (about an eighth as strong).
+In Unity the z value is already flipped.
+
+PLEASE CHECK, AND SEND SCREENSHOTS + NUMBERS
+1. Low tier on the slow PC first: fps, draw calls, triangles. Baku start straight, Lusail start straight, Monaco harbour.
+   If Low shows the detailed versions, set QualitySettings.maximumLODLevel = 1 for that tier.
+2. Ultra on the fast PC: the same three spots.
+3. Drive one lap each: car sits on the road, walls stop the car, pit entry and exit work.
+4. One AI race of a few laps each: who hits what, and where.
+5. Anything pink, black, floating or see-through.
+6. Lusail: too dark or too bright?
+
+More detail: README_v4.md
