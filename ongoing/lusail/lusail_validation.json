@@ -1,26 +1,26 @@
 {
- "fbx_files": 11,
- "meshes": 1074,
- "meshes_expected": 1074,
+ "fbx_files": 10,
+ "meshes": 809,
+ "meshes_expected": 809,
  "nan_verts": 0,
  "no_uv": [],
  "missing_textures": [],
- "images": 162,
+ "images": 156,
  "lap_from_ctrl_m": 5427.8,
- "road_vs_data_max_cm": 0.09,
- "collider_vs_data_max_cm": 0.67,
+ "road_vs_data_max_cm": 0.11,
+ "collider_vs_data_max_cm": 0.11,
  "holes": 0,
  "samples": 6335,
  "things_covering_road": [],
  "n_covering": 0,
  "collider_faces_up_pct": 100.0,
- "wall_vs_data_p95_m": 0.09,
+ "wall_vs_data_p95_m": 0.08,
  "wall_nearer_than_data_max_m": 0.35,
  "no_wall_rays": 0,
- "min_wall_clearance_m": 0.84,
+ "min_wall_clearance_m": 4.3,
  "objects_on_track": 0,
  "objects_on_track_eg": [],
- "runoff_samples": 4701,
+ "runoff_samples": 4887,
  "runoff_holes": 0,
  "runoff_height_vs_road_max_m": 0.04,
  "runoff_obstacles": 0,
@@ -28,37 +28,37 @@
  "pit_vs_data_max_cm": 1.1,
  "pit_worst": [
   [
-   609,
+   28,
    1.1,
-   295.98
+   -544.47
   ],
   [
-   651,
+   466,
    1.1,
-   379.98
+   330.31
   ],
   [
-   613,
-   1.0,
-   303.98
+   427,
+   1.1,
+   251.72
   ],
   [
-   647,
-   1.0,
-   371.98
+   429,
+   1.1,
+   255.94
   ],
   [
-   623,
-   1.0,
-   323.98
+   31,
+   1.1,
+   -538.52
   ],
   [
-   649,
-   1.0,
-   375.98
+   478,
+   1.1,
+   354.33
   ]
  ],
- "pit_n": 656,
+ "pit_n": 488,
  "pit_missing": 0,
  "pit_obstacles": 0,
  "pit_obstacles_eg": []
