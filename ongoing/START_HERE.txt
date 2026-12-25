@@ -1,0 +1,12 @@
+F1 26 - v4.2 circuits: Baku, Lusail, Monaco, Las Vegas, COTA, Miami, Interlagos, Mexico City (25 Dec 2026)
+These replace the v4 test versions of Baku, Lusail and Monaco. NONE of the eight has been opened in Unity yet.
+
+1. Work on a branch or a backup. Start with one circuit, then do the rest.
+2. Install steps: READ_ME_v42_lusail_baku_monaco_lasvegas.txt. Copy only the circuit folders, not the "ongoing" folder itself.
+3. Scripts are in Unity/. Never keep F126CircuitImporter_v41.cs and _v42.cs together, they hold the same class.
+4. Then read READ_ME_<circuit>.txt for COTA, Miami, Interlagos, Mexico City and Las Vegas.
+   For Las Vegas use READ_ME_lasvegas.txt. The Las Vegas numbers in the shared read-me are from an older version.
+5. The roads and start lines moved. Racing lines, AI data and lap distances made on older versions are wrong: run build_data.py again.
+6. The Blender files and OBJ copies are not here, Rohan has them. The Las Vegas zip name in its read-me is on his laptop too.
+
+Please send back: fps and draw calls on LOW, whether the walls stop the car, pit entry to pit exit, and screenshots of anything pink, floating or missing.
