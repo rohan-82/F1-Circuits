@@ -1,0 +1,126 @@
+{
+ "fbx_files": 9,
+ "meshes": 572,
+ "meshes_expected": 572,
+ "nan_verts": 0,
+ "no_uv": [],
+ "missing_textures": [],
+ "images": 152,
+ "lap_from_ctrl_m": 5497.9,
+ "road_vs_data_max_cm": 3.29,
+ "collider_vs_data_max_cm": 3.29,
+ "holes": 0,
+ "samples": 6419,
+ "things_covering_road": [],
+ "n_covering": 0,
+ "collider_faces_up_pct": 99.86,
+ "wall_vs_data_p95_m": 43.97,
+ "wall_nearer_than_data_max_m": 5.39,
+ "no_wall_rays": 56,
+ "min_wall_clearance_m": 0.8,
+ "objects_on_track": 0,
+ "objects_on_track_eg": [],
+ "runoff_samples": 4935,
+ "runoff_holes": 0,
+ "runoff_height_vs_road_max_m": 0.16,
+ "runoff_obstacles": 12,
+ "runoff_obstacles_eg": [
+  [
+   270,
+   20.0,
+   "Walls_c1921",
+   "side"
+  ],
+  [
+   276,
+   20.7,
+   "Walls_c1921",
+   "side"
+  ],
+  [
+   282,
+   21.5,
+   "Walls_c1921",
+   "side"
+  ],
+  [
+   834,
+   -25.6,
+   "FootBridgeEsses",
+   "side"
+  ],
+  [
+   846,
+   -26.4,
+   "FootBridgeEsses",
+   "side"
+  ],
+  [
+   4188,
+   -22.4,
+   "FootBridgeT16",
+   "side"
+  ],
+  [
+   5124,
+   28.9,
+   "Walls_c1820",
+   1.07
+  ],
+  [
+   5130,
+   27.5,
+   "Walls_c1820",
+   1.07
+  ],
+  [
+   5136,
+   26.1,
+   "Walls_c1820",
+   1.07
+  ],
+  [
+   5142,
+   24.6,
+   "Walls_c1820",
+   1.07
+  ]
+ ],
+ "pit_vs_data_max_cm": 2.4,
+ "pit_worst": [
+  [
+   436,
+   2.4,
+   231.22
+  ],
+  [
+   384,
+   2.4,
+   127.19
+  ],
+  [
+   351,
+   2.3,
+   61.3
+  ],
+  [
+   357,
+   2.3,
+   73.29
+  ],
+  [
+   383,
+   2.3,
+   125.2
+  ],
+  [
+   359,
+   2.3,
+   77.28
+  ]
+ ],
+ "pit_n": 456,
+ "pit_missing": 0,
+ "pit_obstacles": 0,
+ "pit_obstacles_eg": []
+}
